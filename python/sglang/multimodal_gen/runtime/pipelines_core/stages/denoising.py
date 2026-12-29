@@ -1186,8 +1186,7 @@ class DenoisingStage(PipelineStage):
                 )
             return
         self._cache_dit_request_overrides = resolve_cache_dit_request_overrides(
-            batch.sampling_params.cache_dit_params,
-            transformer=self.transformer if requested else None,
+            batch.sampling_params.cache_dit_params
         )
         has_separate_cfg = requested and self._cache_dit_has_separate_cfg(batch)
         desired_key = (
@@ -2929,9 +2928,7 @@ class DenoisingStage(PipelineStage):
         dropped = sum(len(runner.entries) for runner in self._bcg_runners.values())
         for runner in self._bcg_runners.values():
             runner.reset(disabled_reason=reason)
-        if dropped and reason == "scheduler shutdown":
-            logger.debug("[Diffusion BCG] %s: dropped %d graph(s)", reason, dropped)
-        elif dropped:
+        if dropped:
             logger.warning(
                 "[Diffusion BCG] %s after capture: dropped %d graph(s); "
                 "requests run eager until restart.",
